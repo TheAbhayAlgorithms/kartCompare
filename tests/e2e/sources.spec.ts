@@ -19,5 +19,5 @@ test("/dev/sources shows registered adapters in development", async ({ page }) =
   await page.goto("/dev/sources");
   await expect(page.getByRole("heading", { name: "Source Adapters Status" })).toBeVisible();
   await expect(page.getByText("Demo Catalog")).toBeVisible();
-  await expect(page.getByText("Enabled")).toBeVisible();
+  await expect(page.getByText("Enabled", { exact: true })).toBeVisible();
 });

@@ -37,5 +37,5 @@ test("partial and error states render cleanly", async ({ page }) => {
   await expect(page.getByText(/Partial results:/)).toBeVisible();
 
   await page.goto("/search?q=demo+error");
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Could not load price results" })).toBeVisible();
 });
