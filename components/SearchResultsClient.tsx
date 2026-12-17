@@ -2,27 +2,28 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import type { DemoOffer, DemoProductGroup } from "@/lib/demo-data";
 import {
   formatAvailability,
   formatCheckedAtIST,
   formatDeliveryFee,
   formatINRFromPaise,
 } from "@/lib/format";
+import type { ProductGroup } from "@/lib/sources/group";
+import type { Offer } from "@/lib/sources/types";
 
 type SortOrder = "price-asc" | "price-desc";
 type AvailabilityFilter = "all" | "in-stock" | "include-unknown";
 
 interface SearchResultsClientProps {
-  products: DemoProductGroup[];
+  products: ProductGroup[];
 }
 
 export function filterAndSortOffers(
-  offers: DemoOffer[],
+  offers: Offer[],
   storeFilter: string,
   availabilityFilter: AvailabilityFilter,
   sortOrder: SortOrder
-): DemoOffer[] {
+): Offer[] {
   const filtered = offers.filter((offer) => {
     if (storeFilter !== "all" && offer.storeName !== storeFilter) {
       return false;
@@ -37,7 +38,7 @@ export function filterAndSortOffers(
   });
 
   return [...filtered].sort((a, b) =>
-    sortOrder === "price-asc" ? a.pricePaise - b.pricePaise : b.pricePaise - a.pricePaise
+    sortOrder === "price-asc" ? a.priceINR - b.priceINR : b.priceINR - a.priceINR
   );
 }
 
@@ -131,9 +132,9 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
           sortOrder
         );
 
-        const lowestPricePaise =
+        const lowestPriceINR =
           visibleOffers.length > 0
-            ? Math.min(...visibleOffers.map((offer) => offer.pricePaise))
+            ? Math.min(...visibleOffers.map((offer) => offer.priceINR))
             : null;
 
         return (
@@ -142,13 +143,19 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
             className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex flex-col gap-4 border-b border-slate-200 p-4 dark:border-slate-800 sm:flex-row sm:items-center sm:p-6">
-              <Image
-                src={product.imageUrl}
-                alt={product.title}
-                width={96}
-                height={96}
-                className="h-24 w-24 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-2 dark:border-slate-700 dark:bg-slate-800"
-              />
+              {product.imageUrl ? (
+                <Image
+                  src={product.imageUrl}
+                  alt={product.title}
+                  width={96}
+                  height={96}
+                  className="h-24 w-24 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-2 dark:border-slate-700 dark:bg-slate-800"
+                />
+              ) : (
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-400 dark:border-slate-700 dark:bg-slate-800">
+                  No image
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
                   {product.title}
@@ -169,8 +176,7 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
             ) : (
               <ul className="divide-y divide-slate-200 dark:divide-slate-800">
                 {visibleOffers.map((offer) => {
-                  const isLowest =
-                    lowestPricePaise !== null && offer.pricePaise === lowestPricePaise;
+                  const isLowest = lowestPriceINR !== null && offer.priceINR === lowestPriceINR;
                   const showDemoNotice = selectedDemoOfferId === offer.id;
 
                   return (
@@ -190,11 +196,11 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
 
                           <div className="flex flex-wrap items-baseline gap-2.5">
                             <span className="text-xl font-bold text-slate-900 dark:text-white">
-                              {formatINRFromPaise(offer.pricePaise)}
+                              {formatINRFromPaise(offer.priceINR)}
                             </span>
-                            {offer.mrpPaise !== null ? (
+                            {offer.mrpINR !== null ? (
                               <span className="text-sm text-slate-500 line-through dark:text-slate-400">
-                                MRP {formatINRFromPaise(offer.mrpPaise)}
+                                MRP {formatINRFromPaise(offer.mrpINR)}
                               </span>
                             ) : null}
                           </div>
@@ -202,7 +208,7 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
                           <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                             <div className="flex gap-1">
                               <dt className="font-medium">Delivery:</dt>
-                              <dd>{formatDeliveryFee(offer.deliveryFeePaise)}</dd>
+                              <dd>{formatDeliveryFee(offer.deliveryFeeINR)}</dd>
                             </div>
                             <div className="flex gap-1">
                               <dt className="font-medium">Availability:</dt>
@@ -210,7 +216,7 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
                             </div>
                             <div className="flex gap-1">
                               <dt className="font-medium">Source:</dt>
-                              <dd>{offer.sourceName}</dd>
+                              <dd>{offer.sourceId}</dd>
                             </div>
                             <div className="flex gap-1">
                               <dt className="font-medium">Checked at:</dt>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DemoBanner } from "@/components/DemoBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { isDemoModeEnabled } from "@/lib/demo-data";
+import { isDemoModeEnabled } from "@/lib/sources/demo-adapter";
 import "./globals.css";
 
 export const metadata: Metadata = {

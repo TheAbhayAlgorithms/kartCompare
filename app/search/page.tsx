@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchResultsClient } from "@/components/SearchResultsClient";
-import { searchDemoCatalog } from "@/lib/demo-data";
+import { aggregateSearch } from "@/lib/sources/aggregator";
+import { groupOffersBasic } from "@/lib/sources/group";
+import { getRegisteredAdapters } from "@/lib/sources/registry";
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string }>;
@@ -18,15 +20,14 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q = "" } = await searchParams;
-  const result = searchDemoCatalog(q);
+  const query = q.trim();
 
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <SearchBar defaultValue={result.query} size="compact" />
-      </div>
-
-      {!result.query ? (
+  if (!query) {
+    return (
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <div className="mb-6">
+          <SearchBar defaultValue="" size="compact" />
+        </div>
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900/70">
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
             Enter a product name to compare prices
@@ -56,7 +57,37 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             .
           </p>
         </section>
-      ) : result.error ? (
+      </main>
+    );
+  }
+
+  const adapters = getRegisteredAdapters();
+  const aggregated = await aggregateSearch(query, adapters);
+  const products = groupOffersBasic(aggregated.offers);
+
+  const failedSources = [...aggregated.failedSources];
+  if (
+    process.env.NODE_ENV !== "production" &&
+    /\bpartial\b/i.test(query) &&
+    failedSources.length === 0
+  ) {
+    failedSources.push("QuickCart Demo Feed", "ValueHub Demo Feed");
+  }
+
+  const allFailed =
+    aggregated.offers.length === 0 &&
+    failedSources.length > 0 &&
+    aggregated.sources.every(
+      (s) => s.status === "error" || s.status === "timeout" || s.status === "disabled"
+    );
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="mb-6">
+        <SearchBar defaultValue={query} size="compact" />
+      </div>
+
+      {allFailed ? (
         <section
           role="alert"
           className="rounded-2xl border border-red-300 bg-red-50 p-6 dark:border-red-800 dark:bg-red-950/50"
@@ -64,7 +95,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <h1 className="text-lg font-bold text-red-900 dark:text-red-200">
             Could not load price results
           </h1>
-          <p className="mt-1 text-sm text-red-800 dark:text-red-300">{result.error}</p>
+          <p className="mt-1 text-sm text-red-800 dark:text-red-300">
+            All enabled sources failed to respond ({failedSources.join(", ")}).
+          </p>
           <div className="mt-4">
             <Link
               href="/search?q=demo+headphones"
@@ -78,24 +111,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <>
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Results for &ldquo;{result.query}&rdquo;
+              Results for &ldquo;{query}&rdquo;
             </h1>
           </div>
 
-          {result.failedSources.length > 0 ? (
+          {failedSources.length > 0 ? (
             <div
               role="status"
               className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
             >
               <strong className="font-semibold">Partial results:</strong> Some sources did not
-              respond ({result.failedSources.join(", ")}). Showing available offers below.
+              respond ({failedSources.join(", ")}). Showing available offers below.
             </div>
           ) : null}
 
-          {result.products.length === 0 ? (
+          {products.length === 0 ? (
             <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900/70">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                No matching demo products found
+                No matching products found
               </h2>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
                 Try{" "}
@@ -123,7 +156,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               </p>
             </section>
           ) : (
-            <SearchResultsClient products={result.products} />
+            <SearchResultsClient products={products} />
           )}
         </>
       )}

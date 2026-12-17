@@ -47,7 +47,10 @@ async function runSingleAdapter(
   });
 
   try {
-    const rawOffers = await Promise.race([adapter.search(query, controller.signal), timeoutPromise]);
+    const rawOffers = await Promise.race([
+      adapter.search(query, controller.signal),
+      timeoutPromise,
+    ]);
     const parsed = z.array(OfferSchema).safeParse(rawOffers);
     const durationMs = Date.now() - startedAt;
 
@@ -122,9 +125,7 @@ export async function aggregateSearch(
     }
   }
 
-  const isDemo = results.some(
-    (r) => r.status.id === "demo" && r.status.status === "ok"
-  );
+  const isDemo = results.some((r) => r.status.id === "demo" && r.status.status === "ok");
 
   return {
     query,
