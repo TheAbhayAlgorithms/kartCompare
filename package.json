@@ -28,6 +28,8 @@
   },
   "homepage": "https://github.com/TheAbhayAlgorithms/kartCompare#readme",
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
