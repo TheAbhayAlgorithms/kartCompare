@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client & sync local test DB
+        env:
+          DATABASE_URL: "file:./prisma/dev.db"
+        run: npx prisma generate && npx prisma db push
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        env:
+          DATABASE_URL: "file:./prisma/dev.db"
+        run: npm test
+
+      - name: Production build
+        env:
+          DATABASE_URL: "file:./prisma/dev.db"
+        run: npm run build
+
+      - name: Production runtime dependency audit
+        run: npm audit --omit=dev --audit-level=high

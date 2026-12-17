@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { emitMonitoringAlert } from "@/lib/monitoring/alerts";
 import { saveOffersForRedirect } from "@/lib/offers/store";
 import { getBudgetStatus, recordSerpApiCreditUsed } from "@/lib/quota/budget";
 import { aggregateSearch } from "@/lib/sources/aggregator";
@@ -142,10 +143,28 @@ async function executeCachedSearch(
   const aggregated = await aggregateSearch(rawQuery.trim(), adapters);
   await saveOffersForRedirect(aggregated.offers);
 
+  if (aggregated.failedSources.length > 0) {
+    void emitMonitoringAlert("source_failure", "One or more source adapters failed", {
+      failedSources: aggregated.failedSources.join(", "),
+    });
+  }
+
   // Record credit if SerpApi actually ran
   const serpStatus = aggregated.sources.find((s) => s.id === "serpapi-shopping");
   if (serpStatus && serpStatus.status !== "disabled") {
     await recordSerpApiCreditUsed(1, now);
+    const updatedBudget = await getBudgetStatus(now);
+    const dailyRemaining = updatedBudget.dailyLimit - updatedBudget.dailyUsed;
+    const monthlyRemaining = updatedBudget.monthlyLimit - updatedBudget.monthlyUsed;
+    if (
+      dailyRemaining <= Math.ceil(updatedBudget.dailyLimit * 0.2) ||
+      monthlyRemaining <= Math.ceil(updatedBudget.monthlyLimit * 0.2)
+    ) {
+      void emitMonitoringAlert("low_credits", "SerpApi credit budget is running low", {
+        dailyRemaining,
+        monthlyRemaining,
+      });
+    }
   }
 
   // Cache only if at least one adapter succeeded or returned valid empty results without total failure

@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SearchCache {
+  id              String   @id @default(cuid())
+  normalizedQuery String
+  sourceId        String
+  payloadJson     String
+  checkedAt       DateTime
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+
+  @@unique([normalizedQuery, sourceId])
+  @@index([expiresAt])
+}
+
+model Offer {
+  id             String   @id
+  sourceId       String
+  storeName      String
+  title          String
+  brand          String?
+  model          String?
+  variant        String?
+  gtin           String?
+  priceINR       Int
+  mrpINR         Int?
+  deliveryFeeINR Int?
+  inStock        Boolean?
+  url            String?
+  imageUrl       String?
+  checkedAt      DateTime
+  hidden         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([sourceId])
+  @@index([storeName])
+  @@index([checkedAt])
+}
+
+model ClickEvent {
+  id        String   @id @default(cuid())
+  offerId   String
+  storeName String
+  clickedAt DateTime @default(now())
+
+  @@index([offerId])
+  @@index([clickedAt])
+}
+
+model PriceReport {
+  id        String   @id @default(cuid())
+  offerId   String
+  storeName String
+  reason    String
+  note      String?
+  status    String   @default("open")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
