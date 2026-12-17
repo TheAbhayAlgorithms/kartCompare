@@ -31,5 +31,25 @@
 
 1. **Contain:** Revoke compromised API keys or rotate `ADMIN_SESSION_SECRET` / `ADMIN_PASSWORD_HASH` immediately. If an upstream source returns bad/malicious data, disable its env key or hide affected offers/stores via `/admin`.
 2. **Assess:** Check server logs, Prisma `PriceReport` queue, and SerpApi `/account.json` usage for unexpected spikes.
-3. **Notify:** Follow CERT-In 6-hour incident reporting requirements if a qualifying security incident occurs in production (detailed in Module 10).
+3. **Notify:** Follow CERT-In 6-hour incident reporting requirements if a qualifying security incident occurs in production (detailed below).
 4. **Recover & Review:** Patch root cause, add a regression test, redeploy, and document the postmortem.
+
+---
+
+## Breach-Response Checklist (CERT-In & DPDP)
+
+_(DRAFT: needs review by a lawyer)_
+
+1. **Detect & Contain (0–1 hour):**
+   - Revoke compromised API keys (`SERPAPI_API_KEY`, affiliate keys) and rotate `ADMIN_SESSION_SECRET` / `ADMIN_PASSWORD_HASH`.
+   - Disable affected source adapters or take `/admin` offline if needed.
+2. **Preserve Evidence (1–3 hours):**
+   - Snapshot server logs, database state, and error traces without altering timestamps.
+   - Maintain NTP-synced logs (per CERT-In directions).
+3. **CERT-In Reporting (Within 6 Hours):**
+   - If the incident falls under CERT-In's reportable categories (e.g., unauthorized access to systems/data, data breach, DoS/DDoS, compromise of credentials/keys, or malicious code), submit an incident report to **CERT-In** (`incident@cert-in.org.in` / CERT-In portal) within **6 hours** of noticing or being notified of the incident.
+4. **DPDP Breach Notification:**
+   - Assess whether any personal data was exposed (note: KartCompare stores no user accounts, raw IPs, or emails on reports).
+   - If personal data is affected, notify the **Data Protection Board of India** and affected individuals without undue delay in accordance with DPDP Act/Rules timelines.
+5. **Post-Incident Review:**
+   - Document root cause, verify retention purge (`purgeExpiredRecords`), add regression tests, and update this checklist.

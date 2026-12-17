@@ -12,7 +12,8 @@ export const DATA_INVENTORY: DataInventoryItem[] = [
     item: "Product search query (q)",
     purpose: "Fetch matching offers from enabled sources and cache normalized queries.",
     retention: "Up to 3 hours in SearchCache (no user ID or IP attached).",
-    recipients: "KartCompare server; enabled search providers (e.g., SerpApi) receive the query text.",
+    recipients:
+      "KartCompare server; enabled search providers (e.g., SerpApi) receive the query text.",
   },
   {
     item: "Salted, short-lived IP hash",

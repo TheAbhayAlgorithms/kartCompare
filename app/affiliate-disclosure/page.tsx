@@ -22,8 +22,9 @@ export default function AffiliateDisclosurePage() {
           offers, never hide lower-priced non-affiliate offers, and never alter product matching.
         </p>
         <p>
-          Outbound links that carry affiliate tracking include <code>rel=&quot;sponsored&quot;</code>{" "}
-          and a visible affiliate disclosure next to the button when active.
+          Outbound links that carry affiliate tracking include{" "}
+          <code>rel=&quot;sponsored&quot;</code> and a visible affiliate disclosure next to the
+          button when active.
         </p>
       </div>
     </main>

@@ -59,10 +59,11 @@ export default function PrivacyPage() {
           2. Cookies and analytics
         </h2>
         <p>
-          KartCompare uses <strong>no non-essential cookies, advertising trackers, or third-party
-          analytics</strong>. Because no non-essential cookies are set, no cookie consent banner is
-          shown. Only a strictly necessary <code>httpOnly</code> session cookie is used when an
-          administrator signs into <code>/admin</code>.
+          KartCompare uses{" "}
+          <strong>no non-essential cookies, advertising trackers, or third-party analytics</strong>.
+          Because no non-essential cookies are set, no cookie consent banner is shown. Only a
+          strictly necessary <code>httpOnly</code> session cookie is used when an administrator
+          signs into <code>/admin</code>.
         </p>
       </section>
 
@@ -72,9 +73,9 @@ export default function PrivacyPage() {
         </h2>
         <p>
           Under India&apos;s DPDP rules, you may request access to, correction of, or deletion of
-          any personal data you may have submitted (for example, if you included details in a
-          report note), or raise a complaint. Because searches and click logs do not store user IDs
-          or raw IP addresses, we cannot link past searches to you.
+          any personal data you may have submitted (for example, if you included details in a report
+          note), or raise a complaint. Because searches and click logs do not store user IDs or raw
+          IP addresses, we cannot link past searches to you.
         </p>
         <p>
           To submit a request or complaint, contact our Grievance Officer:{" "}

@@ -12,10 +12,10 @@ export default function DisclaimerPage() {
       <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Disclaimer</h1>
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <p>
-          KartCompare displays product prices, variants, and store links retrieved from official APIs
-          and approved data providers. While we display the exact &ldquo;checked at&rdquo; timestamp
-          (IST) and flag suspiciously low outliers, we cannot guarantee that a store&apos;s live
-          price or stock matches at the moment you visit the store.
+          KartCompare displays product prices, variants, and store links retrieved from official
+          APIs and approved data providers. While we display the exact &ldquo;checked at&rdquo;
+          timestamp (IST) and flag suspiciously low outliers, we cannot guarantee that a
+          store&apos;s live price or stock matches at the moment you visit the store.
         </p>
         <p>
           When delivery fees or stock status are not provided by a source, KartCompare displays them
