@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchResultsClient } from "@/components/SearchResultsClient";
+import { matchOffers } from "@/lib/matching/match";
 import { aggregateSearch } from "@/lib/sources/aggregator";
-import { groupOffersBasic } from "@/lib/sources/group";
 import { getRegisteredAdapters } from "@/lib/sources/registry";
 
 interface SearchPageProps {
@@ -63,7 +63,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   const adapters = getRegisteredAdapters();
   const aggregated = await aggregateSearch(query, adapters);
-  const products = groupOffersBasic(aggregated.offers);
+  const { groups, similarProducts } = matchOffers(aggregated.offers);
 
   const failedSources = [...aggregated.failedSources];
   if (
@@ -125,7 +125,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             </div>
           ) : null}
 
-          {products.length === 0 ? (
+          {groups.length === 0 && similarProducts.length === 0 ? (
             <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900/70">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 No matching products found
@@ -156,7 +156,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               </p>
             </section>
           ) : (
-            <SearchResultsClient products={products} />
+            <SearchResultsClient products={groups} similarProducts={similarProducts} />
           )}
         </>
       )}
