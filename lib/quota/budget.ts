@@ -81,7 +81,10 @@ export async function getBudgetStatus(now: Date = new Date()): Promise<BudgetSta
   };
 }
 
-export async function recordSerpApiCreditUsed(count: number = 1, now: Date = new Date()): Promise<void> {
+export async function recordSerpApiCreditUsed(
+  count: number = 1,
+  now: Date = new Date()
+): Promise<void> {
   if (count <= 0) return;
   const state = await readQuotaState(now);
   const next = {

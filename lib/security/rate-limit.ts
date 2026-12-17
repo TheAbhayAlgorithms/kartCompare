@@ -36,7 +36,10 @@ export class SaltedIpRateLimiter {
     return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
   }
 
-  check(ip: string, now: number = Date.now()): {
+  check(
+    ip: string,
+    now: number = Date.now()
+  ): {
     allowed: boolean;
     remaining: number;
     retryAfterSeconds: number;

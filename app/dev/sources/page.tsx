@@ -16,10 +16,7 @@ export default async function DevSourcesPage() {
   }
 
   const adapters = getRegisteredAdapters();
-  const [serpUsage, budget] = await Promise.all([
-    fetchSerpApiAccountUsage(),
-    getBudgetStatus(),
-  ]);
+  const [serpUsage, budget] = await Promise.all([fetchSerpApiAccountUsage(), getBudgetStatus()]);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">

@@ -8,10 +8,7 @@ interface RefreshPricesButtonProps {
   cooldownRemainingSeconds: number;
 }
 
-export function RefreshPricesButton({
-  query,
-  cooldownRemainingSeconds,
-}: RefreshPricesButtonProps) {
+export function RefreshPricesButton({ query, cooldownRemainingSeconds }: RefreshPricesButtonProps) {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
 
