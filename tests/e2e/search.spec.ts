@@ -28,7 +28,7 @@ test("search results page supports sort, filter, states, and theme toggle", asyn
   await expect(page.getByText("Showing 2 of 4 store offers")).toBeVisible();
 
   // Toggle dark mode
-  await page.getByRole("button", { name: /Switch to dark theme|Switch to light theme/ }).click();
+  await page.getByRole("button", { name: /Dark mode|Light mode/ }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
