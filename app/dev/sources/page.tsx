@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getRegisteredAdapters } from "@/lib/sources/registry";
+import { fetchSerpApiAccountUsage } from "@/lib/sources/serpapi-adapter";
 
 export const metadata: Metadata = {
   title: "Source Adapters (Dev)",
@@ -8,12 +9,13 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function DevSourcesPage() {
+export default async function DevSourcesPage() {
   if (process.env.NODE_ENV === "production") {
     notFound();
   }
 
   const adapters = getRegisteredAdapters();
+  const serpUsage = await fetchSerpApiAccountUsage();
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
@@ -28,6 +30,27 @@ export default function DevSourcesPage() {
           Registered data sources for KartCompare. This page returns 404 in production.
         </p>
       </div>
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          SerpApi Monthly Quota
+        </h2>
+        {serpUsage ? (
+          <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+            Credits used this month: <strong>{serpUsage.this_month_usage}</strong>
+            {serpUsage.searches_per_month !== undefined ? ` / ${serpUsage.searches_per_month}` : ""}
+            {serpUsage.plan_searches_left !== undefined
+              ? ` (${serpUsage.plan_searches_left} remaining)`
+              : ""}
+            {serpUsage.plan_name ? ` — Plan: ${serpUsage.plan_name}` : ""}
+          </p>
+        ) : (
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Credits used this month: not available (set <code>SERPAPI_API_KEY</code> in{" "}
+            <code>.env.local</code> to enable live quota reporting).
+          </p>
+        )}
+      </section>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <table className="w-full text-left text-sm">

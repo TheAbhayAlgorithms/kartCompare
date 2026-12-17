@@ -1,0 +1,33 @@
+{
+  "shopping_results": [
+    {
+      "position": 1,
+      "product_id": "1001",
+      "title": "boAt Airdopes 141 Bluetooth TWS Earbuds",
+      "price": "₹1,299.00",
+      "extracted_price": 1299,
+      "old_price": "₹4,490.00",
+      "extracted_old_price": 4490,
+      "source": "Example Store A",
+      "delivery": "Free delivery",
+      "product_link": "https://www.google.com/shopping/product/1001",
+      "thumbnail": "https://serpapi.com/searches/sample/thumb1.webp",
+      "immersive_product_page_token": "sample-immersive-token-1001"
+    },
+    {
+      "position": 2,
+      "product_id": "1002",
+      "title": "boAt Airdopes 141 Pro",
+      "price": "$29.99",
+      "extracted_price": 29.99,
+      "source": "US Store",
+      "product_link": "https://example.com/usd-item"
+    },
+    {
+      "position": 3,
+      "product_id": "1003",
+      "title": "boAt Airdopes No Price",
+      "source": "Missing Price Store"
+    }
+  ]
+}

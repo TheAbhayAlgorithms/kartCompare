@@ -15,9 +15,13 @@ test("GET /api/search?q=headphones returns offers and short query returns 400", 
   expect(badBody.error).toBe("Invalid search query");
 });
 
-test("/dev/sources shows registered adapters in development", async ({ page }) => {
+test("/dev/sources shows registered adapters and SerpApi quota section in development", async ({
+  page,
+}) => {
   await page.goto("/dev/sources");
   await expect(page.getByRole("heading", { name: "Source Adapters Status" })).toBeVisible();
+  await expect(page.getByText("SerpApi Monthly Quota")).toBeVisible();
+  await expect(page.getByText("Google Shopping (SerpApi)")).toBeVisible();
   await expect(page.getByText("Demo Catalog")).toBeVisible();
   await expect(page.getByText("Enabled", { exact: true })).toBeVisible();
 });

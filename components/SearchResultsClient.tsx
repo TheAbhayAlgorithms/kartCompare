@@ -47,6 +47,39 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
   const [storeFilter, setStoreFilter] = useState<string>("all");
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
   const [selectedDemoOfferId, setSelectedDemoOfferId] = useState<string | null>(null);
+  const [expandedOffersByGroup, setExpandedOffersByGroup] = useState<Record<string, Offer[]>>({});
+  const [loadingGroupId, setLoadingGroupId] = useState<string | null>(null);
+  const [storeLookupError, setStoreLookupError] = useState<Record<string, string>>({});
+
+  async function handleLoadAllStores(group: ProductGroup) {
+    if (!group.immersiveToken || loadingGroupId === group.id) return;
+    setLoadingGroupId(group.id);
+    setStoreLookupError((prev) => {
+      const next = { ...prev };
+      delete next[group.id];
+      return next;
+    });
+    try {
+      const res = await fetch(
+        `/api/product/stores?token=${encodeURIComponent(group.immersiveToken)}`
+      );
+      const data = (await res.json()) as { offers?: Offer[]; message?: string };
+      if (!res.ok || !data.offers) {
+        throw new Error(data.message || "Could not load store links");
+      }
+      setExpandedOffersByGroup((prev) => ({
+        ...prev,
+        [group.id]: data.offers!,
+      }));
+    } catch (err) {
+      setStoreLookupError((prev) => ({
+        ...prev,
+        [group.id]: err instanceof Error ? err.message : "Could not load store links",
+      }));
+    } finally {
+      setLoadingGroupId(null);
+    }
+  }
 
   const allStores = useMemo(() => {
     const names = new Set<string>();
@@ -125,8 +158,9 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
       </section>
 
       {products.map((product) => {
+        const effectiveOffers = expandedOffersByGroup[product.id] ?? product.offers;
         const visibleOffers = filterAndSortOffers(
-          product.offers,
+          effectiveOffers,
           storeFilter,
           availabilityFilter,
           sortOrder
@@ -149,6 +183,7 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
                   alt={product.title}
                   width={96}
                   height={96}
+                  unoptimized={product.imageUrl.startsWith("http")}
                   className="h-24 w-24 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-2 dark:border-slate-700 dark:bg-slate-800"
                 />
               ) : (
@@ -164,8 +199,27 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
                   Variant: {product.variant}
                 </p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
-                  Showing {visibleOffers.length} of {product.offers.length} store offers
+                  Showing {visibleOffers.length} of {effectiveOffers.length} store offers
                 </p>
+                {product.immersiveToken && !expandedOffersByGroup[product.id] ? (
+                  <div className="mt-3">
+                    <button
+                      type="button"
+                      onClick={() => handleLoadAllStores(product)}
+                      disabled={loadingGroupId === product.id}
+                      className="rounded-lg border border-sky-600 px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 disabled:opacity-50 dark:border-sky-400 dark:text-sky-300 dark:hover:bg-sky-950/50"
+                    >
+                      {loadingGroupId === product.id
+                        ? "Loading stores..."
+                        : "Compare all stores (uses 1 lookup)"}
+                    </button>
+                    {storeLookupError[product.id] ? (
+                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                        {storeLookupError[product.id]}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -226,17 +280,28 @@ export function SearchResultsClient({ products }: SearchResultsClientProps) {
                         </div>
 
                         <div className="shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setSelectedDemoOfferId((curr) =>
-                                curr === offer.id ? null : offer.id
-                              )
-                            }
-                            className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500 sm:w-auto"
-                          >
-                            Go to store
-                          </button>
+                          {offer.url ? (
+                            <a
+                              href={offer.url}
+                              target="_blank"
+                              rel="noopener noreferrer sponsored"
+                              className="inline-block w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500 sm:w-auto"
+                            >
+                              Go to store
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelectedDemoOfferId((curr) =>
+                                  curr === offer.id ? null : offer.id
+                                )
+                              }
+                              className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500 sm:w-auto"
+                            >
+                              Go to store
+                            </button>
+                          )}
                         </div>
                       </div>
 

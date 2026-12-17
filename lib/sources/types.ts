@@ -20,6 +20,8 @@ export const OfferSchema = z.object({
   url: z.string().url().nullable(),
   imageUrl: z.string().min(1).nullable(),
   checkedAt: z.string().datetime(),
+  /** Optional token for Step 2 on-demand store lookup (e.g. SerpApi immersive product). */
+  immersiveToken: z.string().min(1).nullable().optional(),
 });
 
 export type Offer = z.infer<typeof OfferSchema>;
