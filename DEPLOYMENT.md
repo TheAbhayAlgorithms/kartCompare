@@ -14,7 +14,7 @@
 
 `lib/db.ts` automatically uses PostgreSQL (`@prisma/adapter-pg`) when `DATABASE_URL` starts with `postgres://` or `postgresql://`, and local SQLite when `DATABASE_URL` starts with `file:`.
 
-1. Generate Prisma Client for PostgreSQL:
+1. Generate Prisma Client for PostgreSQL (or set the host build command to `npm run build:pg`):
    ```bash
    npx prisma generate --schema=prisma/schema.postgresql.prisma
    ```
