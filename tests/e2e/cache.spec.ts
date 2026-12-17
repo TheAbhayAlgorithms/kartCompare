@@ -3,11 +3,12 @@ import { expect, test } from "@playwright/test";
 test("repeat search serves cached result and Refresh prices enforces cooldown", async ({
   page,
 }) => {
-  await page.goto("/search?q=boat+airdopes");
+  const query = `boat airdopes ${Date.now()}`;
+  await page.goto(`/search?q=${encodeURIComponent(query)}`);
   await expect(page.getByRole("button", { name: "Refresh prices" })).toBeVisible();
 
   // Second identical search hits cache
-  await page.goto("/search?q=boat+airdopes");
+  await page.goto(`/search?q=${encodeURIComponent(query)}`);
   await expect(page.getByText(/Cached result/)).toBeVisible();
 
   // Clicking Refresh prices inside cooldown shows cooldown notice

@@ -26,10 +26,7 @@ export function assertAllowedServerUrl(rawUrl: string): URL {
   return parsed;
 }
 
-export async function safeServerFetch(
-  rawUrl: string,
-  init?: RequestInit
-): Promise<Response> {
+export async function safeServerFetch(rawUrl: string, init?: RequestInit): Promise<Response> {
   const safeUrl = assertAllowedServerUrl(rawUrl);
   return fetch(safeUrl.toString(), {
     ...init,
