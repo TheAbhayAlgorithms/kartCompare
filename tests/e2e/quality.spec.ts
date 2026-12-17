@@ -20,7 +20,9 @@ test("keyboard navigation reaches search input and submits", async ({ page }) =>
   await searchInput.fill("demo headphones");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/search\?q=demo\+headphones/);
-  await expect(page.getByRole("heading", { name: /AuraSound Pro Wireless Headphones/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /AuraSound Pro Wireless Headphones/ })
+  ).toBeVisible();
 });
 
 test("sitemap.xml, robots.txt, and search noindex metadata are configured", async ({

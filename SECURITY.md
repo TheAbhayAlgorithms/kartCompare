@@ -58,7 +58,7 @@ _(DRAFT: needs review by a lawyer)_
 
 ## Breach-Response Checklist (CERT-In & DPDP)
 
-*(DRAFT: needs review by a lawyer)*
+_(DRAFT: needs review by a lawyer)_
 
 1. **Detect & Contain (0–1 hour):**
    - Revoke compromised API keys (`SERPAPI_API_KEY`, affiliate keys) and rotate `ADMIN_SESSION_SECRET` / `ADMIN_PASSWORD_HASH`.
