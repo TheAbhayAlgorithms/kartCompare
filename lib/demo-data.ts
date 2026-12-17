@@ -253,13 +253,13 @@ export function searchDemoCatalog(rawQuery: string): DemoSearchResult {
   }
 
   const matches: DemoProductGroup[] = [];
-  if (lower.includes("headphone") || lower.includes("aurasound") || lower.includes("audio")) {
+  if (/\b(headphones?|aurasound|audio)\b/.test(lower)) {
     matches.push(DEMO_PRODUCTS.headphones!);
   }
-  if (lower.includes("phone") || lower.includes("lumina") || lower.includes("128")) {
+  if (/\b(phones?|lumina|128)\b/.test(lower)) {
     matches.push(DEMO_PRODUCTS.phone!);
   }
-  if (lower.includes("shoe") || lower.includes("swiftstride") || lower.includes("run")) {
+  if (/\b(shoes?|swiftstride|run|running)\b/.test(lower)) {
     matches.push(DEMO_PRODUCTS.shoes!);
   }
 

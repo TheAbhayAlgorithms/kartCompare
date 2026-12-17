@@ -17,7 +17,7 @@ test("search results page supports sort, filter, states, and theme toggle", asyn
   await expect(
     page.getByRole("heading", { name: /AuraSound Pro Wireless Headphones/ })
   ).toBeVisible();
-  await expect(page.getByText("Lowest among results found")).toBeVisible();
+  await expect(page.getByText("Lowest among results found", { exact: true })).toBeVisible();
   await expect(page.getByText("not known").first()).toBeVisible();
   await expect(page.getByText(/IST/).first()).toBeVisible();
 
