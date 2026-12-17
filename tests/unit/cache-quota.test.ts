@@ -25,18 +25,19 @@ const SAMPLE_OFFER: Offer = {
 describe("SaltedIpRateLimiter", () => {
   it("hashes IP with a short-lived salt and enforces rate limits", () => {
     const limiter = new SaltedIpRateLimiter({ windowMs: 60_000, maxRequests: 2 });
-    const h1 = limiter.hashClientIp("203.0.113.5", 1000);
+    const baseNow = Date.now();
+    const h1 = limiter.hashClientIp("203.0.113.5", baseNow);
     expect(h1).not.toContain("203.0.113.5");
     expect(h1).toHaveLength(64);
 
     // Same IP within same salt hour produces same hash
-    expect(limiter.hashClientIp("203.0.113.5", 2000)).toBe(h1);
+    expect(limiter.hashClientIp("203.0.113.5", baseNow + 1000)).toBe(h1);
     // After 1-hour salt rotation, hash changes
-    expect(limiter.hashClientIp("203.0.113.5", 1000 + 60 * 60 * 1000)).not.toBe(h1);
+    expect(limiter.hashClientIp("203.0.113.5", baseNow + 60 * 60 * 1000 + 1)).not.toBe(h1);
 
-    expect(limiter.check("203.0.113.5", 2000).allowed).toBe(true);
-    expect(limiter.check("203.0.113.5", 2001).allowed).toBe(true);
-    const blocked = limiter.check("203.0.113.5", 2002);
+    expect(limiter.check("203.0.113.5", baseNow + 2000).allowed).toBe(true);
+    expect(limiter.check("203.0.113.5", baseNow + 2001).allowed).toBe(true);
+    const blocked = limiter.check("203.0.113.5", baseNow + 2002);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSeconds).toBeGreaterThanOrEqual(1);
   });
