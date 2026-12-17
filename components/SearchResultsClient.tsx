@@ -55,6 +55,47 @@ export function SearchResultsClient({ products, similarProducts = [] }: SearchRe
   >({});
   const [loadingGroupId, setLoadingGroupId] = useState<string | null>(null);
   const [storeLookupError, setStoreLookupError] = useState<Record<string, string>>({});
+  const [reportingOfferId, setReportingOfferId] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState<string>("Wrong price");
+  const [reportNote, setReportNote] = useState<string>("");
+  const [reportHoneypot, setReportHoneypot] = useState<string>("");
+  const [reportStatusByOffer, setReportStatusByOffer] = useState<Record<string, string>>({});
+  const [submittingReport, setSubmittingReport] = useState<boolean>(false);
+
+  async function handleReportSubmit(e: React.FormEvent, offer: MatchedOffer) {
+    e.preventDefault();
+    if (submittingReport) return;
+    setSubmittingReport(true);
+    try {
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          offerId: offer.id,
+          storeName: offer.storeName,
+          reason: reportReason,
+          note: reportNote.trim() || undefined,
+          website: reportHoneypot,
+        }),
+      });
+      if (!res.ok) {
+        const data = (await res.json()) as { message?: string };
+        setReportStatusByOffer((prev) => ({
+          ...prev,
+          [offer.id]: data.message ?? "Could not submit report.",
+        }));
+      } else {
+        setReportStatusByOffer((prev) => ({
+          ...prev,
+          [offer.id]: "Thanks! Your report has been submitted for review.",
+        }));
+        setReportNote("");
+        setReportingOfferId(null);
+      }
+    } finally {
+      setSubmittingReport(false);
+    }
+  }
 
   async function handleLoadAllStores(group: MatchedProductGroup) {
     if (!group.immersiveToken || loadingGroupId === group.id) return;
@@ -287,8 +328,106 @@ export function SearchResultsClient({ products, similarProducts = [] }: SearchRe
                           Affiliate link disclosure: may earn commission.
                         </span>
                       ) : null}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReportingOfferId((curr) => (curr === offer.id ? null : offer.id));
+                          setReportReason("Wrong price");
+                          setReportNote("");
+                        }}
+                        className="text-xs text-slate-500 underline hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                      >
+                        Report wrong price or link
+                      </button>
                     </div>
                   </div>
+
+                  {reportStatusByOffer[offer.id] ? (
+                    <p
+                      role="status"
+                      className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                    >
+                      {reportStatusByOffer[offer.id]}
+                    </p>
+                  ) : null}
+
+                  {reportingOfferId === offer.id ? (
+                    <form
+                      onSubmit={(e) => handleReportSubmit(e, offer)}
+                      className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950"
+                    >
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <label
+                          htmlFor={`reason-${offer.id}`}
+                          className="text-xs font-medium text-slate-700 dark:text-slate-300"
+                        >
+                          Reason
+                        </label>
+                        <select
+                          id={`reason-${offer.id}`}
+                          value={reportReason}
+                          onChange={(e) => setReportReason(e.target.value)}
+                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        >
+                          <option value="Wrong price">Wrong price</option>
+                          <option value="Out of stock / wrong availability">
+                            Out of stock / wrong availability
+                          </option>
+                          <option value="Broken or wrong store link">
+                            Broken or wrong store link
+                          </option>
+                          <option value="Wrong product variant matched">
+                            Wrong product variant matched
+                          </option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`note-${offer.id}`}
+                          className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                        >
+                          Optional note (no email required)
+                        </label>
+                        <textarea
+                          id={`note-${offer.id}`}
+                          value={reportNote}
+                          onChange={(e) => setReportNote(e.target.value)}
+                          maxLength={500}
+                          rows={2}
+                          placeholder="Describe what looks wrong..."
+                          className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="hidden" aria-hidden="true">
+                        <label htmlFor={`website-${offer.id}`}>Website</label>
+                        <input
+                          id={`website-${offer.id}`}
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={reportHoneypot}
+                          onChange={(e) => setReportHoneypot(e.target.value)}
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="submit"
+                          disabled={submittingReport}
+                          className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50 dark:bg-sky-600"
+                        >
+                          {submittingReport ? "Submitting..." : "Submit report"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReportingOfferId(null)}
+                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : null}
 
                   {showDemoNotice ? (
                     <p

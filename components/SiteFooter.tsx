@@ -9,7 +9,10 @@ export function SiteFooter() {
           <span aria-hidden="true">·</span>
           <span>Compare here, buy anywhere.</span>
           <span aria-hidden="true">·</span>
-          <Link href="/how-it-works" className="underline hover:text-slate-900 dark:hover:text-white">
+          <Link
+            href="/how-it-works"
+            className="underline hover:text-slate-900 dark:hover:text-white"
+          >
             How we get prices
           </Link>
         </div>

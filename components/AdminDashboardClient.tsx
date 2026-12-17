@@ -150,11 +150,16 @@ export function AdminDashboardClient({
           Price &amp; Link Reports ({reports.length})
         </h2>
         {reports.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">No reports submitted yet.</p>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            No reports submitted yet.
+          </p>
         ) : (
           <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
             {reports.map((report) => (
-              <li key={report.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <li
+                key={report.id}
+                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div className="space-y-1 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-900 dark:text-white">
@@ -169,7 +174,9 @@ export function AdminDashboardClient({
                   </div>
                   <p className="text-slate-700 dark:text-slate-300">Reason: {report.reason}</p>
                   {report.note ? (
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Note: {report.note}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      Note: {report.note}
+                    </p>
                   ) : null}
                 </div>
                 <div className="flex flex-wrap gap-2">

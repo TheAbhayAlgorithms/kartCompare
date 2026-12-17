@@ -14,8 +14,8 @@ export default function HowItWorksPage() {
         How we get prices
       </h1>
       <p className="mt-2 text-base text-slate-600 dark:text-slate-300">
-        KartCompare is a search-only price comparison site for India. Here is exactly how prices
-        are sourced, matched, and displayed.
+        KartCompare is a search-only price comparison site for India. Here is exactly how prices are
+        sourced, matched, and displayed.
       </p>
 
       <div className="mt-8 space-y-6">
@@ -75,8 +75,8 @@ export default function HowItWorksPage() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             When affiliate links are active, KartCompare may earn a small commission if you buy
-            through an outbound store link—at no extra cost to you. An affiliate disclosure is
-            shown next to those links. Unknown delivery fees or stock status are always displayed as
+            through an outbound store link—at no extra cost to you. An affiliate disclosure is shown
+            next to those links. Unknown delivery fees or stock status are always displayed as
             &ldquo;not known&rdquo;, never as ₹0.
           </p>
         </section>
