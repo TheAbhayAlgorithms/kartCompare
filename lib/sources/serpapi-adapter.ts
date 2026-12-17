@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Offer, SourceAdapter } from "./types";
+import type { AdapterAvailabilityState, Offer, SourceAdapter } from "./types";
 
 const SERPAPI_SEARCH_URL = "https://serpapi.com/search.json";
 const SERPAPI_ACCOUNT_URL = "https://serpapi.com/account.json";
@@ -198,10 +198,14 @@ export class SerpApiShoppingAdapter implements SourceAdapter {
     return getSerpApiKey() !== null;
   }
 
+  getAvailabilityState(): AdapterAvailabilityState {
+    return this.isEnabled() ? "enabled" : "waiting_for_credentials";
+  }
+
   getStatusReason(): string {
     return this.isEnabled()
       ? "Enabled (SERPAPI_API_KEY configured)"
-      : "Disabled: SERPAPI_API_KEY missing in .env.local";
+      : "Waiting for credentials: set SERPAPI_API_KEY in .env.local";
   }
 
   async search(query: string, signal?: AbortSignal): Promise<Offer[]> {

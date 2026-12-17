@@ -1,4 +1,4 @@
-import type { Offer, SourceAdapter } from "./types";
+import type { AdapterAvailabilityState, Offer, SourceAdapter } from "./types";
 
 export function isDemoModeEnabled(): boolean {
   return process.env.NODE_ENV !== "production";
@@ -349,6 +349,10 @@ export class DemoAdapter implements SourceAdapter {
 
   isEnabled(): boolean {
     return isDemoModeEnabled();
+  }
+
+  getAvailabilityState(): AdapterAvailabilityState {
+    return this.isEnabled() ? "enabled" : "unavailable";
   }
 
   getStatusReason(): string {

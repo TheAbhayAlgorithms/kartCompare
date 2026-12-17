@@ -65,6 +65,11 @@ export default async function DevSourcesPage() {
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
             {adapters.map((adapter) => {
               const enabled = adapter.isEnabled();
+              const state = adapter.getAvailabilityState
+                ? adapter.getAvailabilityState()
+                : enabled
+                  ? "enabled"
+                  : "waiting_for_credentials";
               const reason = adapter.getStatusReason
                 ? adapter.getStatusReason()
                 : enabled
@@ -80,13 +85,17 @@ export default async function DevSourcesPage() {
                     {adapter.id}
                   </td>
                   <td className="px-4 py-3">
-                    {enabled ? (
+                    {state === "enabled" ? (
                       <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200">
                         Enabled
                       </span>
+                    ) : state === "waiting_for_credentials" ? (
+                      <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">
+                        Waiting for credentials
+                      </span>
                     ) : (
                       <span className="inline-flex rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-300">
-                        Disabled
+                        Unavailable
                       </span>
                     )}
                   </td>

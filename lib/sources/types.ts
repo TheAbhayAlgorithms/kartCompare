@@ -26,10 +26,13 @@ export const OfferSchema = z.object({
 
 export type Offer = z.infer<typeof OfferSchema>;
 
+export type AdapterAvailabilityState = "enabled" | "waiting_for_credentials" | "unavailable";
+
 export interface SourceAdapter {
   readonly id: string;
   readonly name: string;
   isEnabled(): boolean;
+  getAvailabilityState?(): AdapterAvailabilityState;
   getStatusReason?(): string;
   search(query: string, signal?: AbortSignal): Promise<Offer[]>;
 }
