@@ -18,8 +18,10 @@ test("search results page supports sort, filter, states, and theme toggle", asyn
     page.getByRole("heading", { name: /AuraSound Pro Wireless Headphones/ })
   ).toBeVisible();
   await expect(page.getByText("Lowest among results found", { exact: true })).toBeVisible();
-  await expect(page.getByText("not known").first()).toBeVisible();
+  await expect(page.getByText("not known", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/IST/).first()).toBeVisible();
+
+  await expect(page.getByText("Showing 4 of 4 store offers")).toBeVisible();
 
   // Filter by availability: In stock only
   await page.getByLabel("Availability").selectOption("in-stock");
