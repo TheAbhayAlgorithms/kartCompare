@@ -16,7 +16,13 @@ export function SiteHeader() {
             Compare here, buy anywhere.
           </span>
         </Link>
-        <nav aria-label="Site controls" className="flex items-center gap-3">
+        <nav aria-label="Site controls" className="flex items-center gap-4">
+          <Link
+            href="/how-it-works"
+            className="text-xs font-medium text-slate-700 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:text-slate-300 dark:hover:text-sky-400"
+          >
+            How we get prices
+          </Link>
           <ThemeToggle />
         </nav>
       </div>

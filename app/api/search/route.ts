@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { runCachedSearch } from "@/lib/cache/search-cache";
+import { filterVisibleOffers } from "@/lib/offers/visibility";
 import { extractClientIp, searchRateLimiter } from "@/lib/security/rate-limit";
 
 export const SearchQuerySchema = z
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest) {
 
   const refresh = request.nextUrl.searchParams.get("refresh") === "1";
   const result = await runCachedSearch(parsed.data, { refresh });
+  const visibleOffers = await filterVisibleOffers(result.offers);
 
-  return NextResponse.json(result, { status: 200 });
+  return NextResponse.json({ ...result, offers: visibleOffers }, { status: 200 });
 }

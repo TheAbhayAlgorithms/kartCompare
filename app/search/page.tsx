@@ -6,6 +6,7 @@ import { SearchResultsClient } from "@/components/SearchResultsClient";
 import { runCachedSearch } from "@/lib/cache/search-cache";
 import { formatCheckedAtIST } from "@/lib/format";
 import { matchOffers } from "@/lib/matching/match";
+import { filterVisibleOffers } from "@/lib/offers/visibility";
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string; refresh?: string }>;
@@ -63,7 +64,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   }
 
   const aggregated = await runCachedSearch(query, { refresh: refresh === "1" });
-  const { groups, similarProducts } = matchOffers(aggregated.offers);
+  const visibleOffers = await filterVisibleOffers(aggregated.offers);
+  const { groups, similarProducts } = matchOffers(visibleOffers);
 
   const failedSources = [...aggregated.failedSources];
   if (
