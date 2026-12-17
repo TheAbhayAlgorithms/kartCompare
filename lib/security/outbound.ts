@@ -64,8 +64,7 @@ const STORE_SEARCH_BUILDERS: Record<string, (query: string) => string> = {
   myntra: (q) => `https://www.myntra.com/${encodeURIComponent(q.replace(/\s+/g, "-"))}`,
   ajio: (q) => `https://www.ajio.com/search/?text=${encodeURIComponent(q)}`,
   croma: (q) => `https://www.croma.com/searchB?q=${encodeURIComponent(q)}`,
-  "reliance digital": (q) =>
-    `https://www.reliancedigital.in/search?q=${encodeURIComponent(q)}`,
+  "reliance digital": (q) => `https://www.reliancedigital.in/search?q=${encodeURIComponent(q)}`,
   "tata cliq": (q) =>
     `https://www.tatacliq.com/search/?searchCategory=all&text=${encodeURIComponent(q)}`,
   nykaa: (q) => `https://www.nykaa.com/search/result/?q=${encodeURIComponent(q)}`,

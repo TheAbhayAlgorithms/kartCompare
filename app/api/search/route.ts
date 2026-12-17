@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { saveOffersForRedirect } from "@/lib/offers/store";
 import { aggregateSearch } from "@/lib/sources/aggregator";
 import { getRegisteredAdapters } from "@/lib/sources/registry";
 
@@ -25,6 +26,7 @@ export async function GET(request: NextRequest) {
 
   const adapters = getRegisteredAdapters();
   const result = await aggregateSearch(parsed.data, adapters);
+  await saveOffersForRedirect(result.offers);
 
   return NextResponse.json(result, { status: 200 });
 }

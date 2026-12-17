@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchResultsClient } from "@/components/SearchResultsClient";
 import { matchOffers } from "@/lib/matching/match";
+import { saveOffersForRedirect } from "@/lib/offers/store";
 import { aggregateSearch } from "@/lib/sources/aggregator";
 import { getRegisteredAdapters } from "@/lib/sources/registry";
 
@@ -63,6 +64,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   const adapters = getRegisteredAdapters();
   const aggregated = await aggregateSearch(query, adapters);
+  await saveOffersForRedirect(aggregated.offers);
   const { groups, similarProducts } = matchOffers(aggregated.offers);
 
   const failedSources = [...aggregated.failedSources];

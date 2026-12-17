@@ -10,6 +10,7 @@ import {
 } from "@/lib/format";
 import { computeMedian, type MatchedOffer, type MatchedProductGroup } from "@/lib/matching/match";
 import { normalizeOffer } from "@/lib/matching/normalize";
+import { getStoreSearchFallbackUrl, isAffiliateLinksEnabled } from "@/lib/security/outbound";
 import type { Offer } from "@/lib/sources/types";
 
 type SortOrder = "price-asc" | "price-desc";
@@ -189,6 +190,10 @@ export function SearchResultsClient({ products, similarProducts = [] }: SearchRe
             {visibleOffers.map((offer) => {
               const isLowest = lowestPriceINR !== null && offer.priceINR === lowestPriceINR;
               const showDemoNotice = selectedDemoOfferId === offer.id;
+              const storeSearchFallbackUrl = !offer.url
+                ? getStoreSearchFallbackUrl(offer.storeName, offer.title)
+                : null;
+              const showAffiliateDisclosure = isAffiliateLinksEnabled();
 
               return (
                 <li key={offer.id} className="p-4 sm:p-6">
@@ -198,28 +203,34 @@ export function SearchResultsClient({ products, similarProducts = [] }: SearchRe
                         <span className="text-base font-semibold text-slate-900 dark:text-white">
                           {offer.storeName}
                         </span>
-                        {isLowest ? (
+                        {isLowest && !storeSearchFallbackUrl ? (
                           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200">
                             Lowest among results found
                           </span>
                         ) : null}
-                        {offer.checkCarefully ? (
+                        {offer.checkCarefully && !storeSearchFallbackUrl ? (
                           <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-900 dark:bg-rose-900/50 dark:text-rose-200">
                             check carefully
                           </span>
                         ) : null}
                       </div>
 
-                      <div className="flex flex-wrap items-baseline gap-2.5">
-                        <span className="text-xl font-bold text-slate-900 dark:text-white">
-                          {formatINRFromPaise(offer.priceINR)}
-                        </span>
-                        {offer.mrpINR !== null ? (
-                          <span className="text-sm text-slate-500 line-through dark:text-slate-400">
-                            MRP {formatINRFromPaise(offer.mrpINR)}
+                      {!storeSearchFallbackUrl ? (
+                        <div className="flex flex-wrap items-baseline gap-2.5">
+                          <span className="text-xl font-bold text-slate-900 dark:text-white">
+                            {formatINRFromPaise(offer.priceINR)}
                           </span>
-                        ) : null}
-                      </div>
+                          {offer.mrpINR !== null ? (
+                            <span className="text-sm text-slate-500 line-through dark:text-slate-400">
+                              MRP {formatINRFromPaise(offer.mrpINR)}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          No direct product price feed available for this store.
+                        </p>
+                      )}
 
                       <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                         <div className="flex gap-1">
@@ -241,15 +252,24 @@ export function SearchResultsClient({ products, similarProducts = [] }: SearchRe
                       </dl>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
                       {offer.url ? (
                         <a
-                          href={offer.url}
+                          href={`/go/${encodeURIComponent(offer.id)}`}
                           target="_blank"
                           rel="noopener noreferrer sponsored"
                           className="inline-block w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500 sm:w-auto"
                         >
                           Go to store
+                        </a>
+                      ) : storeSearchFallbackUrl ? (
+                        <a
+                          href={storeSearchFallbackUrl}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          className="inline-block w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 sm:w-auto"
+                        >
+                          Search on {offer.storeName}
                         </a>
                       ) : (
                         <button
@@ -262,6 +282,11 @@ export function SearchResultsClient({ products, similarProducts = [] }: SearchRe
                           Go to store
                         </button>
                       )}
+                      {showAffiliateDisclosure ? (
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Affiliate link disclosure: may earn commission.
+                        </span>
+                      ) : null}
                     </div>
                   </div>
 

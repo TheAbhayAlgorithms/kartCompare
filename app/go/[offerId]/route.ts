@@ -32,10 +32,7 @@ function renderFriendly404(message: string): NextResponse {
   });
 }
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ offerId: string }> }
-) {
+export async function GET(_request: Request, context: { params: Promise<{ offerId: string }> }) {
   const { offerId } = await context.params;
   if (!offerId || offerId.length > 128) {
     return renderFriendly404("The requested offer link is invalid or has expired.");

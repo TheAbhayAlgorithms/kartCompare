@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { saveOffersForRedirect } from "@/lib/offers/store";
 import { fetchImmersiveProductStores } from "@/lib/sources/serpapi-adapter";
 
 const TokenSchema = z.string().trim().min(10, "Invalid product token").max(2048);
@@ -17,6 +18,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const offers = await fetchImmersiveProductStores(parsed.data, request.signal);
+    await saveOffersForRedirect(offers);
     return NextResponse.json({ offers }, { status: 200 });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load store links";
