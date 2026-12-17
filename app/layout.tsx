@@ -5,13 +5,24 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { isDemoModeEnabled } from "@/lib/sources/demo-adapter";
 import "./globals.css";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "KartCompare — Compare here, buy anywhere.",
     template: "%s | KartCompare — Compare here, buy anywhere.",
   },
   description:
     "Search-only price comparison for India. Compare prices across stores with direct links.",
+  openGraph: {
+    title: "KartCompare — Compare here, buy anywhere.",
+    description:
+      "Search-only price comparison for India. Compare prices across stores with direct links.",
+    type: "website",
+    locale: "en_IN",
+    siteName: "KartCompare",
+  },
 };
 
 export default function RootLayout({

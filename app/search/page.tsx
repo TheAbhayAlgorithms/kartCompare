@@ -17,6 +17,10 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   const trimmed = q.trim();
   return {
     title: trimmed ? `Results for "${trimmed}"` : "Search products",
+    robots: {
+      index: false,
+      follow: true,
+    },
   };
 }
 

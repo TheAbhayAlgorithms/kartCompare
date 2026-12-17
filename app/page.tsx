@@ -10,8 +10,26 @@ const EXAMPLE_SEARCHES = [
 ];
 
 export default function HomePage() {
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000").replace(
+    /\/+$/,
+    ""
+  );
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "KartCompare",
+    url: siteUrl,
+    description: "Search-only price comparison website for India. Compare here, buy anywhere.",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${siteUrl}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <main className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-24">
+      <script type="application/ld+json">{JSON.stringify(websiteJsonLd)}</script>
       <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
         Find the right price across Indian stores
       </h1>
