@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getBudgetStatus } from "@/lib/quota/budget";
 import { getRegisteredAdapters } from "@/lib/sources/registry";
 import { fetchSerpApiAccountUsage } from "@/lib/sources/serpapi-adapter";
 
@@ -15,7 +16,10 @@ export default async function DevSourcesPage() {
   }
 
   const adapters = getRegisteredAdapters();
-  const serpUsage = await fetchSerpApiAccountUsage();
+  const [serpUsage, budget] = await Promise.all([
+    fetchSerpApiAccountUsage(),
+    getBudgetStatus(),
+  ]);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
@@ -33,8 +37,13 @@ export default async function DevSourcesPage() {
 
       <section className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-          SerpApi Monthly Quota
+          SerpApi Monthly Quota & Local Budget
         </h2>
+        <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+          Local daily budget: <strong>{budget.dailyUsed}</strong> / {budget.dailyLimit} · Local
+          monthly budget: <strong>{budget.monthlyUsed}</strong> / {budget.monthlyLimit}
+          {budget.exhausted ? " (Exhausted)" : ""}
+        </p>
         {serpUsage ? (
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
             Credits used this month: <strong>{serpUsage.this_month_usage}</strong>

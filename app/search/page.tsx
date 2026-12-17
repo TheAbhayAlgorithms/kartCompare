@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RefreshPricesButton } from "@/components/RefreshPricesButton";
 import { SearchBar } from "@/components/SearchBar";
 import { SearchResultsClient } from "@/components/SearchResultsClient";
+import { runCachedSearch } from "@/lib/cache/search-cache";
+import { formatCheckedAtIST } from "@/lib/format";
 import { matchOffers } from "@/lib/matching/match";
-import { saveOffersForRedirect } from "@/lib/offers/store";
-import { aggregateSearch } from "@/lib/sources/aggregator";
-import { getRegisteredAdapters } from "@/lib/sources/registry";
 
 interface SearchPageProps {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; refresh?: string }>;
 }
 
 export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
@@ -20,7 +20,7 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const { q = "" } = await searchParams;
+  const { q = "", refresh } = await searchParams;
   const query = q.trim();
 
   if (!query) {
@@ -62,9 +62,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     );
   }
 
-  const adapters = getRegisteredAdapters();
-  const aggregated = await aggregateSearch(query, adapters);
-  await saveOffersForRedirect(aggregated.offers);
+  const aggregated = await runCachedSearch(query, { refresh: refresh === "1" });
   const { groups, similarProducts } = matchOffers(aggregated.offers);
 
   const failedSources = [...aggregated.failedSources];
@@ -111,11 +109,32 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </section>
       ) : (
         <>
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Results for &ldquo;{query}&rdquo;
-            </h1>
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+                Results for &ldquo;{query}&rdquo;
+              </h1>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                {aggregated.fromCache
+                  ? `Cached result (${aggregated.cacheAgeMinutes} min old) · Checked at ${formatCheckedAtIST(aggregated.checkedAt)}`
+                  : `Checked at ${formatCheckedAtIST(aggregated.checkedAt)}`}
+              </p>
+            </div>
+            <RefreshPricesButton
+              query={query}
+              cooldownRemainingSeconds={aggregated.cooldownRemainingSeconds}
+            />
           </div>
+
+          {aggregated.quotaExhausted ? (
+            <div
+              role="status"
+              className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+            >
+              <strong className="font-semibold">Credit budget reached:</strong> Showing cached
+              results with their original checked-at time (no new live credits spent).
+            </div>
+          ) : null}
 
           {failedSources.length > 0 ? (
             <div

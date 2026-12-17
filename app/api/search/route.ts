@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { saveOffersForRedirect } from "@/lib/offers/store";
-import { aggregateSearch } from "@/lib/sources/aggregator";
-import { getRegisteredAdapters } from "@/lib/sources/registry";
+import { runCachedSearch } from "@/lib/cache/search-cache";
+import { extractClientIp, searchRateLimiter } from "@/lib/security/rate-limit";
 
 export const SearchQuerySchema = z
   .string()
@@ -11,6 +10,15 @@ export const SearchQuerySchema = z
   .max(120, "Query must be 120 characters or fewer.");
 
 export async function GET(request: NextRequest) {
+  const clientIp = extractClientIp(request.headers);
+  const rate = searchRateLimiter.check(clientIp);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded", message: "Too many search requests. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   const rawQuery = request.nextUrl.searchParams.get("q") ?? "";
   const parsed = SearchQuerySchema.safeParse(rawQuery);
 
@@ -24,9 +32,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const adapters = getRegisteredAdapters();
-  const result = await aggregateSearch(parsed.data, adapters);
-  await saveOffersForRedirect(result.offers);
+  const refresh = request.nextUrl.searchParams.get("refresh") === "1";
+  const result = await runCachedSearch(parsed.data, { refresh });
 
   return NextResponse.json(result, { status: 200 });
 }
