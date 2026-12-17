@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
+import { DemoBanner } from "@/components/DemoBanner";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { isDemoModeEnabled } from "@/lib/demo-data";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KartCompare — Compare here, buy anywhere.",
+  title: {
+    default: "KartCompare — Compare here, buy anywhere.",
+    template: "%s | KartCompare — Compare here, buy anywhere.",
+  },
   description:
     "Search-only price comparison for India. Compare prices across stores with direct links.",
 };
@@ -12,9 +19,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const showDemoBanner = isDemoModeEnabled();
+
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-white text-slate-900 antialiased">{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+        {showDemoBanner ? <DemoBanner /> : null}
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
+      </body>
     </html>
   );
 }
