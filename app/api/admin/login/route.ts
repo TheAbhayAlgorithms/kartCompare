@@ -6,6 +6,7 @@ import {
   createAdminSessionToken,
   verifyAdminPassword,
 } from "@/lib/security/admin-auth";
+import { verifySameOrigin } from "@/lib/security/csrf";
 import { extractClientIp } from "@/lib/security/rate-limit";
 
 const LoginSchema = z.object({
@@ -13,6 +14,9 @@ const LoginSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
   const ip = extractClientIp(request.headers);
   const rate = adminLoginRateLimiter.check(ip);
   if (!rate.allowed) {

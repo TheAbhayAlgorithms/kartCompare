@@ -1,7 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME } from "@/lib/security/admin-auth";
+import { verifySameOrigin } from "@/lib/security/csrf";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
   const response = NextResponse.json({ ok: true }, { status: 200 });
   response.cookies.set(ADMIN_COOKIE_NAME, "", {
     httpOnly: true,

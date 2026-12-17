@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeServerFetch } from "@/lib/security/ssrf";
 import type { AdapterAvailabilityState, Offer, SourceAdapter } from "./types";
 
 /**
@@ -55,7 +56,7 @@ export class CuelinksAffiliateAdapter implements SourceAdapter {
       return [];
     }
 
-    const response = await fetch(`${CUELINKS_BASE_URL}/campaigns`, {
+    const response = await safeServerFetch(`${CUELINKS_BASE_URL}/campaigns`, {
       headers: {
         Authorization: `Token ${apiKey}`,
       },

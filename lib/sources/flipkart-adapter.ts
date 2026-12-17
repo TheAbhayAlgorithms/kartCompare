@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeServerFetch } from "@/lib/security/ssrf";
 import type { AdapterAvailabilityState, Offer, SourceAdapter } from "./types";
 
 /**
@@ -75,7 +76,7 @@ export class FlipkartAffiliateAdapter implements SourceAdapter {
 
     // Verify feed directory endpoint per official docs before querying category feeds
     const directoryUrl = `https://affiliate-api.flipkart.net/affiliate/api/${encodeURIComponent(creds.affiliateId)}.json`;
-    const response = await fetch(directoryUrl, {
+    const response = await safeServerFetch(directoryUrl, {
       headers: {
         "Fk-Affiliate-Id": creds.affiliateId,
         "Fk-Affiliate-Token": creds.token,

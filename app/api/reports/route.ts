@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { verifySameOrigin } from "@/lib/security/csrf";
 import { SaltedIpRateLimiter, extractClientIp } from "@/lib/security/rate-limit";
 
 const reportRateLimiter = new SaltedIpRateLimiter({
@@ -24,6 +25,9 @@ export const ReportPayloadSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
   const ip = extractClientIp(request.headers);
   const rate = reportRateLimiter.check(ip);
   if (!rate.allowed) {

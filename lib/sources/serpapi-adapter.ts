@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeServerFetch } from "@/lib/security/ssrf";
 import type { AdapterAvailabilityState, Offer, SourceAdapter } from "./types";
 
 const SERPAPI_SEARCH_URL = "https://serpapi.com/search.json";
@@ -223,7 +224,7 @@ export class SerpApiShoppingAdapter implements SourceAdapter {
       api_key: apiKey,
     });
 
-    const response = await fetch(`${SERPAPI_SEARCH_URL}?${params.toString()}`, {
+    const response = await safeServerFetch(`${SERPAPI_SEARCH_URL}?${params.toString()}`, {
       signal,
       cache: "no-store",
     });
@@ -253,7 +254,7 @@ export async function fetchImmersiveProductStores(
     api_key: apiKey,
   });
 
-  const response = await fetch(`${SERPAPI_SEARCH_URL}?${params.toString()}`, {
+  const response = await safeServerFetch(`${SERPAPI_SEARCH_URL}?${params.toString()}`, {
     signal,
     cache: "no-store",
   });
@@ -274,7 +275,7 @@ export async function fetchSerpApiAccountUsage(): Promise<SerpApiAccountUsage | 
 
   try {
     const params = new URLSearchParams({ api_key: apiKey });
-    const response = await fetch(`${SERPAPI_ACCOUNT_URL}?${params.toString()}`, {
+    const response = await safeServerFetch(`${SERPAPI_ACCOUNT_URL}?${params.toString()}`, {
       cache: "no-store",
     });
     if (!response.ok) return null;

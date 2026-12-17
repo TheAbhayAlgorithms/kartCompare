@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { setStoreHidden } from "@/lib/offers/visibility";
 import { isAdminAuthenticated } from "@/lib/security/admin-auth";
+import { verifySameOrigin } from "@/lib/security/csrf";
 
 const AdminActionSchema = z.object({
   action: z.enum(["hide_offer", "unhide_offer", "hide_store", "unhide_store", "dismiss_report"]),
@@ -12,6 +13,9 @@ const AdminActionSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
