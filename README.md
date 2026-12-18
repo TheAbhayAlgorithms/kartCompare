@@ -4,8 +4,6 @@
 
 A search-only price comparison website for India. Search for a product and view prices from multiple stores, each with a direct link to the product on that store. No user accounts, cart, checkout, orders, or payments.
 
----
-
 ## Tech Stack
 
 - **Framework:** Next.js (App Router) + TypeScript (`strict`) + Tailwind CSS
